@@ -70,6 +70,27 @@ pipeline {
                 '''
             }
         }
+
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DOCKERHUB_USERNAME',
+                    passwordVariable: 'DOCKERHUB_PASSWORD'
+                )]) {
+                    sh '''
+                        set +x
+                        printf '%s' "$DOCKERHUB_PASSWORD" |
+                          docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+
+                        docker push "$APP_IMAGE:$IMAGE_TAG"
+                        docker push "$APP_IMAGE:latest"
+
+                        docker logout
+                    '''
+                }
+            }
+        }
     }
 
     post {
@@ -83,11 +104,11 @@ pipeline {
         }
 
         success {
-            echo 'HabitApp CI and SonarCloud analysis completed successfully!'
+            echo 'HabitApp CI/CD pipeline completed successfully!'
         }
 
         failure {
-            echo 'Pipeline failed. Check console output and Quality Gate.'
+            echo 'Pipeline failed. Check the console output.'
         }
     }
 }
