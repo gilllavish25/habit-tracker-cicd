@@ -25,9 +25,10 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
         <!-- SonarQube / SonarCloud settings (override at scan time with -Dsonar.xxx=... if needed) -->
-        <sonar.projectKey>habit-tracker</sonar.projectKey>
+        <sonar.projectKey>gilllavish25_habit-tracker-cicd</sonar.projectKey>
+        <sonar.organization>gilllavish25</sonar.organization>
         <sonar.projectName>Habit Tracker</sonar.projectName>
-        <sonar.host.url>http://localhost:9000</sonar.host.url>
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
         <sonar.sources>src/main/java</sonar.sources>
         <sonar.tests>src/test/java</sonar.tests>
         <sonar.java.binaries>target/classes</sonar.java.binaries>

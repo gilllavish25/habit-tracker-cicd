@@ -33,6 +33,26 @@ pipeline {
             }
         }
 
+        stage('SonarCloud Analysis and Quality Gate') {
+            steps {
+                withSonarQubeEnv('SonarCloud') {
+                    withCredentials([string(
+                        credentialsId: 'sonarcloud-token',
+                        variable: 'SONAR_TOKEN'
+                    )]) {
+                        sh '''
+                            mvn -B sonar:sonar \
+                              -Dsonar.projectKey=gilllavish25_habit-tracker-cicd \
+                              -Dsonar.organization=gilllavish25 \
+                              -Dsonar.host.url=https://sonarcloud.io \
+                              -Dsonar.qualitygate.wait=true \
+                              -Dsonar.qualitygate.timeout=300
+                        '''
+                    }
+                }
+            }
+        }
+
         stage('Docker Image Build') {
             steps {
                 script {
@@ -63,11 +83,11 @@ pipeline {
         }
 
         success {
-            echo 'HabitApp CI pipeline completed successfully!'
+            echo 'HabitApp CI and SonarCloud analysis completed successfully!'
         }
 
         failure {
-            echo 'HabitApp CI pipeline failed. Check the build logs.'
+            echo 'Pipeline failed. Check console output and Quality Gate.'
         }
     }
 }
