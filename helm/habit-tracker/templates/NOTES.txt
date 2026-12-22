@@ -1,0 +1,8 @@
+Habit Tracker has been deployed.
+
+NodePort: 30080
+Application container port: 8080
+
+Check deployment:
+  kubectl get pods -n habitapp
+  kubectl get svc -n habitapp
