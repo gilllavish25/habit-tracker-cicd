@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: gilllavish25/habit-tracker
-  tag: latest
+  tag: 3177d4c
   pullPolicy: Always
 
 containerPort: 8080
