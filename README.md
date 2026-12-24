@@ -17,7 +17,7 @@
 
 ## 🌐 Live Application
 
-**[🚀 Open Habit Tracker Application](http://13.234.19.85:30080)**
+**[🚀 Open Habit Tracker Application](http://13.234.19.85/)**
 
 A cloud-hosted habit management application deployed on AWS EC2 using Kubernetes.
 
@@ -75,11 +75,11 @@ flowchart TD
     C --> I[GitOps Update]
     I --> J[Argo CD]
     J --> K[K3s Kubernetes]
-    K --> L[Spring Boot Application]
+    K --> O[Traefik Ingress (HTTP 80)]
+    O --> P[Kubernetes Service (NodePort 30080)]
+    P --> L[Spring Boot Application]
     L --> M[PostgreSQL Database]
     M --> N[Persistent Storage]
-    K --> O[NodePort Service]
-    O --> P[Live Application]
 ```
 
 ## ⚙️ CI/CD Pipeline
@@ -136,7 +136,7 @@ The application is deployed on K3s Kubernetes running on AWS EC2.
 | Application replicas | 2 |
 | Container port | 8080 |
 | Service type | NodePort |
-| NodePort | 30080 |
+| Kubernetes NodePort (internal Service) | 30080 |
 | Database | PostgreSQL 16 |
 | Persistent storage | 2 GiB |
 | Storage class | local-path |
@@ -185,7 +185,7 @@ Argo CD continuously monitors the GitHub repository and synchronizes the desired
 
 - Sync Status: `Synced`
 - Health Status: `Healthy`
-- GitOps revision: `123d906`
+- Stable application image: `33663c3`
 
 ## 📊 Project Verification
 
@@ -238,7 +238,8 @@ The complete application is hosted on an AWS EC2 Ubuntu server.
 |---|---|
 | Spring Boot | 8080 |
 | Jenkins | 8082 |
-| Kubernetes NodePort | 30080 |
+| Traefik Ingress (public HTTP) | 80 |
+| Kubernetes NodePort (internal Service) | 30080 |
 | Kubernetes API | 6443 |
 
 Administrative ports should be restricted to authorized IP addresses.
