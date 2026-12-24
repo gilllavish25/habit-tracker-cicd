@@ -1,30 +1,62 @@
 package com.example.habittracker.model;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Table;
+
 import java.time.LocalDate;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/**
- * Habit domain object. Kept as a plain in-memory model - no JPA / DB annotations,
- * since this application intentionally has no external database dependency.
- */
+@Entity
+@Table(name = "habits")
 public class Habit {
 
     public enum Frequency {
         DAILY, WEEKLY
     }
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, length = 100)
     private String name;
+
+    @Column(length = 500)
     private String description;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private Frequency frequency = Frequency.DAILY;
+
+    @Column(nullable = false)
     private boolean active = true;
+
+    @Column(nullable = false)
     private LocalDate createdDate = LocalDate.now();
 
-    // dates (yyyy-MM-dd) on which the habit was marked as completed
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+            name = "habit_completed_dates",
+            joinColumns = @JoinColumn(name = "habit_id")
+    )
+    @Column(name = "completed_date", nullable = false)
     private Set<LocalDate> completedDates = new LinkedHashSet<>();
 
+    @Column(nullable = false)
     private int currentStreak = 0;
+
+    @Column(nullable = false)
     private int longestStreak = 0;
 
     public Habit() {
