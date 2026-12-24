@@ -91,6 +91,56 @@ pipeline {
                 }
             }
         }
+
+        stage('GitOps Update') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'github-deploy-token',
+                    usernameVariable: 'GIT_USERNAME',
+                    passwordVariable: 'GIT_TOKEN'
+                )]) {
+                    sh '''
+                        set +x
+                        set -eu
+
+                        ASKPASS="$(mktemp)"
+                        TMP_DIR="$(mktemp -d)"
+                        trap 'rm -f "$ASKPASS"; rm -rf "$TMP_DIR"' EXIT
+
+                        cat > "$ASKPASS" <<'EOF'
+#!/bin/sh
+case "$1" in
+    *Username*) printf '%s\n' "$GIT_USERNAME" ;;
+    *Password*) printf '%s\n' "$GIT_TOKEN" ;;
+    *) exit 1 ;;
+esac
+EOF
+                        chmod 700 "$ASKPASS"
+                        export GIT_ASKPASS="$ASKPASS"
+                        export GIT_TERMINAL_PROMPT=0
+
+                        git clone --branch main https://github.com/gilllavish25/habit-tracker-cicd.git "$TMP_DIR/repo"
+                        cd "$TMP_DIR/repo"
+
+                        git config user.name "Lavish Gill"
+                        git config user.email "lavishgill25@gmail.com"
+
+                        sed -i "s/^  tag: .*/  tag: ${IMAGE_TAG}/" helm/habit-tracker/values.yaml
+
+                        git diff --check
+                        git add helm/habit-tracker/values.yaml
+
+                        if git diff --cached --quiet; then
+                            echo "Helm image tag is already up to date."
+                        else
+                            git commit -m "chore(gitops): deploy ${IMAGE_TAG} [skip ci]"
+                            git push origin main
+                        fi
+                    '''
+                }
+            }
+        }
+
     }
 
     post {
